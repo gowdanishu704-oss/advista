@@ -1,0 +1,28 @@
+# Dependencies & build outputs
+node_modules/
+.next/
+out/
+dist/
+tsconfig.tsbuildinfo
+
+# Environment & secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Local development data & media
+.advista-*.json
+.demo-account.json
+frontend/.advista-*.json
+frontend/.demo-account.json
+frontend/.advista-media/
+backend-backup/json-data/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

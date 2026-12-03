@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+:root {
+  --advista-sidebar: #0D1B40;
+  --advista-navy: #081A3B;
+  --advista-primary: #0867E8;
+  --advista-secondary-blue: #5AA8FA;
+
+  --advista-background: #F5F6FC;
+  --advista-surface: #FFFFFF;
+  --advista-light-blue: #E9F2FF;
+
+  --advista-text-primary: #0B1A3E;
+  --advista-text-secondary: #687184;
+  --advista-text-muted: #B6C7E3;
+
+  --advista-border: #E3E8F2;
+  --advista-input-border: #D9E2EF;
+
+  --advista-success: #16865C;
+  --advista-success-bg: #E4F7EC;
+
+  --advista-warning: #B7791F;
+  --advista-warning-bg: #FFF4D6;
+
+  --advista-error: #DC3545;
+  --advista-error-bg: #FDEBEC;
+
+  /* Global spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Shared surface tokens */
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --shadow-card: 0 4px 16px rgba(13, 27, 64, 0.04);
+  --control-height: 42px;
+
+  /* Compatibility aliases */
+  --navy-deep: var(--advista-sidebar);
+  --navy-mid: var(--advista-navy);
+  --blue-prof: var(--advista-secondary-blue);
+  --blue-primary: var(--advista-primary);
+  --bg-pure: var(--advista-surface);
+  --bg-secondary: var(--advista-background);
+  --text-navy: var(--advista-text-primary);
+  --text-slate: var(--advista-text-secondary);
+  --border-blue: var(--advista-border);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--advista-background);
+  color: var(--advista-text-primary);
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-sans {
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif !important;
+}
+
+/* Official ADVISTA Solid & Accent Surfaces */
+.bg-navy-gradient {
+  background-color: var(--advista-sidebar);
+}
+
+.bg-navy-gradient-diag {
+  background: linear-gradient(135deg, #0D1B40 0%, #081A3B 55%, #0867E8 100%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Global page container: one consistent workspace width and padding  */
+/* for every authenticated module (used on each page's <main>).       */
+/* ------------------------------------------------------------------ */
+.page-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 1640px;
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+@media (min-width: 640px) {
+  .page-container {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+@media (min-width: 1024px) {
+  .page-container {
+    padding: var(--space-6);
+  }
+}
+@media (min-width: 1440px) {
+  .page-container {
+    padding: 28px var(--space-8);
+  }
+}
+
+/* Shared Design System Component Primitives */
+.ui-card,
+.advista-card {
+  min-width: 0;
+  background: var(--advista-surface);
+  border: 1px solid var(--advista-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.advista-card-navy {
+  background: var(--advista-sidebar);
+  color: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 12px 28px rgba(8, 26, 59, 0.22);
+}
+
+.advista-btn-primary {
+  background: var(--advista-primary);
+  color: #FFFFFF;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+.advista-btn-primary:hover:not(:disabled) {
+  background: #0655C4;
+}
+.advista-btn-primary:disabled {
+  background: #9DB5DA;
+  color: #FFFFFF;
+  cursor: not-allowed;
+}
+
+.advista-btn-secondary {
+  background: var(--advista-surface);
+  border: 1px solid var(--advista-primary);
+  color: var(--advista-primary);
+  border-radius: 12px;
+  font-weight: 600;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+.advista-btn-secondary:hover:not(:disabled) {
+  background: var(--advista-light-blue);
+}
+
+.advista-input {
+  background: var(--advista-surface);
+  border: 1px solid var(--advista-input-border);
+  color: var(--advista-text-primary);
+  border-radius: 12px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.advista-input:focus {
+  border-color: var(--advista-primary);
+  box-shadow: 0 0 0 2px rgba(8, 103, 232, 0.14);
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+}
+
+/* Hide scrollbars completely while preserving smooth scrolling when needed */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Account Connections Responsive Grid & Card Styling */
+.connection-cards {
+  display: grid;
+  /* Fill by available content width, not viewport width: 3 cards only when each gets ≥ 290px */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: var(--space-4);
+  width: 100%;
+}
+
+
+
+.connection-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--advista-border);
+  border-radius: var(--radius-card);
+  background: var(--advista-surface);
+  box-shadow: var(--shadow-card);
+  box-sizing: border-box;
+}
+
+.connection-card input,
+.connection-card select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.connection-card button {
+  width: 100%;
+  min-width: 0;
+  margin-top: auto;
+}
+
+.phone-input-group {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+}
+
+.phone-country-code {
+  flex: 0 0 76px;
+  min-width: 0;
+}
+
+.phone-number-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.account-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}

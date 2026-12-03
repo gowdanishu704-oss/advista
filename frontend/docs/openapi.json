@@ -1,0 +1,183 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ADVISTA Platform API",
+    "version": "1.0.0",
+    "description": "ADVISTA advertising platform REST API specification (Phase 1 Foundation & Integration Audit)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "advista_session"
+      }
+    },
+    "schemas": {
+      "ApiSuccess": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "data": { "type": "object" },
+          "message": { "type": "string", "example": "Operation completed" },
+          "requestId": { "type": "string", "example": "req_12345678" }
+        },
+        "required": ["success", "data", "message", "requestId"]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string", "example": "UNAUTHORIZED" },
+              "message": { "type": "string", "example": "Authentication required" }
+            },
+            "required": ["code", "message"]
+          },
+          "requestId": { "type": "string", "example": "req_12345678" }
+        },
+        "required": ["success", "error", "requestId"]
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Public liveness health check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiSuccess" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/integrations/health": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Admin-only integration health status",
+        "security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+        "responses": {
+          "200": { "description": "Integration health summary" },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } },
+          "403": { "description": "Forbidden (non-admin)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Sign in with email and password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Authenticated" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register a new user account",
+        "responses": { "201": { "description": "Account created" }, "400": { "description": "Validation error" } }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get current authenticated user",
+        "security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+        "responses": { "200": { "description": "Current user" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "tags": ["Home"],
+        "summary": "Get dashboard KPIs, charts, and AI insights",
+        "security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+        "parameters": [{ "name": "range", "in": "query", "schema": { "type": "string", "default": "30d" } }],
+        "responses": { "200": { "description": "Dashboard data" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/api/v1/campaigns": {
+      "get": {
+        "tags": ["Campaigns"],
+        "summary": "List campaigns for organization",
+        "security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+        "responses": { "200": { "description": "Campaign list" } }
+      },
+      "post": {
+        "tags": ["Campaigns"],
+        "summary": "Create and launch a campaign",
+        "security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+        "responses": { "201": { "description": "Campaign created" } }
+      }
+    },
+    "/api/v1/campaigns/{id}": {
+      "get": { "tags": ["Campaigns"], "summary": "Get campaign details", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Campaign detail" } } },
+      "patch": { "tags": ["Campaigns"], "summary": "Update campaign status (pause/resume)", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Campaign updated" } } },
+      "delete": { "tags": ["Campaigns"], "summary": "Delete campaign", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Campaign deleted" } } }
+    },
+    "/api/v1/campaign-builder/drafts": {
+      "get": { "tags": ["Campaign Builder"], "summary": "List campaign builder drafts", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Drafts list" } } },
+      "post": { "tags": ["Campaign Builder"], "summary": "Create campaign builder draft", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Draft created" } } }
+    },
+    "/api/v1/ai-strategies": {
+      "get": { "tags": ["AI Smart Campaigns"], "summary": "List AI strategies", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Strategies list" } } },
+      "post": { "tags": ["AI Smart Campaigns"], "summary": "Create AI strategy", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Strategy created" } } }
+    },
+    "/api/v1/ai-strategies/{id}/performance": {
+      "get": { "tags": ["AI Performance Advisor"], "summary": "Get AI performance recommendations", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Recommendations" } } }
+    },
+    "/api/v1/leads": {
+      "get": { "tags": ["Leads"], "summary": "List leads", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Leads list" } } }
+    },
+    "/api/v1/wallet": {
+      "get": { "tags": ["Wallet"], "summary": "Get wallet balance and summary", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Wallet summary" } } }
+    },
+    "/api/v1/wallet/orders": {
+      "post": { "tags": ["Wallet"], "summary": "Create Razorpay top-up order", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Order created" } } }
+    },
+    "/api/v1/connections": {
+      "get": { "tags": ["Account Connections"], "summary": "List connected ad/messaging accounts", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Connections list" } } }
+    },
+    "/api/v1/user/profile": {
+      "get": { "tags": ["Settings"], "summary": "Get user profile", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "User profile" } } },
+      "patch": { "tags": ["Settings"], "summary": "Update user profile", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Profile updated" } } }
+    },
+    "/api/v1/notifications": {
+      "get": { "tags": ["Notifications"], "summary": "List notifications", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Notifications list" } } }
+    },
+    "/api/v1/billing/profile": {
+      "get": { "tags": ["Billing"], "summary": "Get billing profile", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Billing profile" } } },
+      "put": { "tags": ["Billing"], "summary": "Update billing profile", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Billing profile updated" } } }
+    }
+  }
+}
